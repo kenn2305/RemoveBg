@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+
+# Models & cache
+models/
+*.pth
+.cache/
+torch_hub/
+build/
+dist/
+tmp_*/
+
+# Output
+output/
+outputs/
+*.webm
+*.mp4
+!examples/*.mp4
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Gradio
+gradio_cached_examples/
+flagged/

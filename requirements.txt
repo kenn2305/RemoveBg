@@ -1,0 +1,15 @@
+# Core AI
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Video I/O
+opencv-python>=4.8.0
+av>=12.0.0
+numpy>=1.24.0
+Pillow>=10.0.0
+
+# CLI & UI
+click>=8.1.0
+PySide6>=6.11.0
+tqdm>=4.66.0
+pyinstaller>=6.16.0

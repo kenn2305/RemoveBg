@@ -1,0 +1,290 @@
+================================================================================
+               HƯỚNG DẪN SỬ DỤNG CHI TIẾT - TOOL VIDEO AI
+                    XÓA NỀN & XÓA NỀN QUANH VẬT THỂ
+================================================================================
+Phiên bản: 1.0
+Hệ điều hành hỗ trợ: Windows 10/11 (64-bit)
+Thiết bị xử lý: GPU NVIDIA (Khuyến nghị để có tốc độ tốt nhất) hoặc CPU
+
+Chào mừng bạn đến với bộ công cụ Video AI chuyên nghiệp. Hướng dẫn này sẽ giúp bạn 
+nắm rõ lợi ích, cách cài đặt, cách vận hành các công cụ có trên giao diện đồ họa (UI) 
+cũng như giao diện dòng lệnh (CLI).
+
+--------------------------------------------------------------------------------
+MỤC LỤC
+--------------------------------------------------------------------------------
+1. GIỚI THIỆU CHUNG & LỢI ÍCH CỦA CÁC CÔNG CỤ
+2. CÁC BƯỚC CÀI ĐẶT & CHUẨN BỊ
+3. CÁCH KHỞI CHẠY GIAO DIỆN (UI & CLI)
+4. HƯỚNG DẪN SỬ DỤNG TAB 1: XÓA NỀN (RVM)
+5. HƯỚNG DẪN SỬ DỤNG TAB 2: XÓA NỀN QUANH VẬT THỂ (SAM 2)
+6. BẢNG PHÍM TẮT & THAO TÁC TRÊN PREVIEW VÀ CỬA SỔ VẼ MASK
+7. CÔNG CỤ HẬU XỬ LÝ LÀM NÉT VIDEO (CLI ENHANCEMENT)
+8. HƯỚNG DẪN XỬ LÝ LỖI THƯỜNG GẶP (TROUBLESHOOTING)
+9. HƯỚNG DẪN SỬ DỤNG BẰNG DÒNG LỆNH (CLI)
+10. CẤU TRÚC THƯ MỤC DỰ ÁN
+
+================================================================================
+1. GIỚI THIỆU CHUNG & LỢI ÍCH CỦA CÁC CÔNG CỤ
+================================================================================
+
+Bộ công cụ tích hợp hai công nghệ AI tiên tiến nhất hiện nay phục vụ tách/xóa nền video:
+
+1.1. Công cụ Xóa Nền (Robust Video Matting - RVM)
+- Mô tả: Chuyên biệt cho việc nhận diện người (chân dung, vlog, phỏng vấn, livestream).
+- Lợi ích vượt trội:
+  + Không cần phông xanh: Tự động tách người ra khỏi các cảnh nền phức tạp mà không 
+    cần màu nền chuẩn hay ảnh nền gốc (background reference).
+  + Khử nhấp nháy (Temporal Consistency): Khác với việc cắt từng ảnh độc lập, RVM sử dụng 
+    mạng thần kinh có bộ nhớ temporal (RNN) giúp viền cắt của video mượt mà qua các 
+    khung hình, không bị rung hay nhấp nháy viền.
+  + Tốc độ siêu nhanh: Có thể đạt trên 100+ FPS đối với video HD khi chạy bằng GPU.
+  + Hỗ trợ định dạng trong suốt: Xuất trực tiếp WebM alpha hoặc chuỗi ảnh PNG RGBA.
+
+1.2. Công cụ Xóa Nền Quanh Vật Thể (Segment Anything Model 2 - SAM 2)
+- Mô tả: Dành cho việc khoanh vùng tách nền bất kỳ vật thể tổng quát nào (động vật, 
+  xe cộ, đồ vật, bảng hiệu, hoặc một người cụ thể trong đám đông).
+- Lợi ích vượt trội:
+  + Chọn vật thể tùy ý: Xóa nền xung quanh bất kỳ thứ gì bạn chỉ định thông qua việc 
+    vẽ hộp (box) hoặc tô vẽ màu mặt nạ (mask).
+  + Tracking chuyển động thông minh: Chỉ cần chọn vật thể tại 1 khung hình duy nhất, 
+    SAM 2 sẽ tự động theo dõi chuyển động, co giãn kích thước của vật thể đó xuyên suốt 
+    toàn bộ video để tạo ra mặt nạ bám đuổi chính xác.
+  + Can thiệp thủ công chuyên nghiệp: Cung cấp cọ vẽ (brush) và tẩy (eraser) để sửa 
+    lại các vùng AI nhận diện chưa chuẩn, hỗ trợ phóng to, thu nhỏ và di chuyển màn hình.
+  + Cửa sổ vẽ Mask độ phân giải gốc: Tích hợp cửa sổ vẽ riêng biệt (BrushMaskDialog) 
+    giúp bạn chỉnh sửa mặt nạ ở độ phân giải gốc cao nhất để đường cắt sắc nét từng pixel.
+
+================================================================================
+2. CÁC BƯỚC CÀI ĐẶT & CHUẨN BỊ
+================================================================================
+
+Để đảm bảo các thuật toán AI hoạt động trơn tru và hỗ trợ GPU tăng tốc, vui lòng cài đặt:
+
+* Bước 1: Chạy cài đặt cơ bản (RVM)
+  - Mở thư mục dự án và nhấp đúp vào tệp "install.bat".
+  - Script sẽ tạo môi trường ảo Python (venv) và tự động tải cài đặt các thư viện cần thiết.
+
+* Bước 2: Cài đặt SAM 2 & Thuật toán Inpainting
+  - Nhấp đúp vào tệp "scripts\install_object_removal.bat" để cài đặt module SAM 2 từ Meta AI 
+    và các mô hình lấp nền đi kèm.
+
+* Bước 3: Cài đặt FFmpeg (Bắt buộc để hỗ trợ xuất WebM trong suốt và ghép âm thanh gốc)
+  - Mở Windows Terminal (PowerShell) và chạy lệnh:
+    winget install Gyan.FFmpeg
+  - Sau khi quá trình tải kết thúc, KHỞI ĐỘNG LẠI máy tính hoặc mở lại Terminal để cập nhật PATH.
+
+================================================================================
+3. CÁCH KHỞI CHẠY GIAO DIỆN (UI & CLI)
+================================================================================
+
+3.1. Chạy giao diện đồ họa (GUI)
+- Cách nhanh nhất: Nhấp đúp vào file "run_ui.bat".
+- Cách 2: Mở cmd/PowerShell tại thư mục dự án, kích hoạt venv và chạy:
+  python app.py
+- Cách 3: Nếu bạn đã đóng gói ứng dụng bằng PyInstaller, hãy bấm file "CHAY_APP_DA_BUILD.bat" 
+  hoặc chạy trực tiếp tệp "dist\ToolXoaNenVideo\ToolXoaNenVideo.exe".
+
+3.2. Chạy giao diện dòng lệnh (CLI)
+- Nhấp đúp vào file "run_cli.bat" để mở giao diện dòng lệnh chuẩn bị sẵn.
+- Xem chi tiết cú pháp các lệnh tại mục 9 của hướng dẫn này.
+
+================================================================================
+4. HƯỚNG DẪN SỬ DỤNG TAB 1: XÓA NỀN (RVM)
+================================================================================
+
+Dùng để tách người nhanh chóng khỏi video. Độ phân giải video xuất ra bằng video gốc.
+
+* Quy trình các bước thực hiện trên giao diện:
+  1. Tại ô "Video đầu vào", nhấn nút "Chọn" để tìm tệp video cần tách nền.
+  2. Tại ô "Nơi lưu đầu ra", hệ thống tự động điền đường dẫn lưu trong thư mục "output". 
+     Bạn có thể tự chọn lại vị trí lưu khác bằng cách nhấn nút "Chọn".
+  3. Chọn "Model AI":
+     - mobilenetv3: Chạy rất nhanh, tốn ít tài nguyên, phù hợp kiểm tra nhanh hoặc máy yếu.
+     - resnet50: Chạy chậm hơn nhưng tách chi tiết viền tóc, quần áo chính xác hơn.
+  4. Chọn "Chất lượng" (Preset):
+     - fast: Nhanh nhất, viền hơi mờ (độ phân giải mask 512px).
+     - balanced: Cân bằng, khuyên dùng để kiểm duyệt ban đầu (độ phân giải mask 768px).
+     - sharp: Rất nét, thích hợp xuất bản video cuối cùng (độ phân giải mask 1024px).
+     - ultra: Chất lượng cao nhất, cực kỳ sắc sảo (độ phân giải mask 1536px), chạy rất chậm.
+  5. Chọn "Chế độ xuất":
+     - WebM trong suốt (alpha): Xuất video không nền (cần cài đặt FFmpeg).
+     - PNG sequence RGBA: Xuất ra một thư mục chứa chuỗi ảnh PNG trong suốt.
+     - MP4 nền xanh chroma key: Xuất video nền xanh lá để đưa vào Premiere/CapCut key hình.
+     - MP4 với ảnh nền tùy chọn: Tự động ghép người vào một ảnh nền khác. (Nếu chọn chế độ 
+       này, bạn bắt buộc phải bấm nút "Chọn" ở dòng "Ảnh nền" để tải ảnh nền lên).
+  6. Điều chỉnh "Downsample" (nếu cần):
+     - Để trống (Mặc định): Hệ thống tự tính toán tối ưu dựa trên Preset chất lượng bạn chọn.
+     - Nhập giá trị thủ công (từ 0.1 đến 1.0): Co nhỏ khung hình AI nhìn thấy (ví dụ 0.5 
+       giúp tăng tốc độ xử lý nhưng có thể làm giảm độ sắc nét của viền mặt nạ).
+  7. Nhấn nút "Xóa nền" để bắt đầu xử lý. Bạn có thể theo dõi tiến trình tại khung 
+     "Tiến trình chung" và "Nhật ký". Sau khi chạy xong, bấm "Mở thư mục kết quả" để xem.
+
+================================================================================
+5. HƯỚNG DẪN SỬ DỤNG TAB 2: XÓA NỀN QUANH VẬT THỂ (SAM 2)
+================================================================================
+
+Dùng khi bạn muốn tách hoặc giữ một vật thể bất kỳ (xe cộ, đồ vật, thú cưng, con người cụ thể).
+
+* Quy trình các bước thực hiện trên giao diện:
+  1. Tại ô "Video đầu vào", nhấn nút "Chọn" để nạp video. Hệ thống sẽ ngay lập tức trích 
+     xuất khung hình đầu tiên làm ảnh xem trước (Preview).
+  2. Di chuyển thanh trượt "Frame gợi ý" (hoặc nhập số khung hình vào ô bên cạnh) để tìm 
+     đến khung hình nào hiển thị vật thể rõ ràng nhất, không bị che khuất.
+  3. Chọn chế độ định vị vật thể tại phần "Chọn vật thể":
+     - Chế độ "Box (AI tự mask)": Giữ chuột trái và kéo vẽ một khung hình chữ nhật màu xanh 
+       bao quanh toàn bộ vật thể trên khung Preview. Tọa độ hộp sẽ tự điền vào ô "Box".
+     - Chế độ "Tô vùng (chủ động)": Bạn chọn chế độ này để tô vẽ trực tiếp mặt nạ màu xanh 
+       lên vật thể ngay trên màn hình Preview.
+  4. Bật cửa sổ vẽ mặt nạ độ phân giải cao (Rất khuyến nghị):
+     - Bấm nút "Mở cửa sổ vẽ mask 🖌️" (nút màu xanh dương). Một cửa sổ lớn sẽ mở ra 
+       hiển thị ảnh gốc ở độ phân giải cao nhất.
+     - Dùng các công cụ cọ vẽ để tô màu XANH lên các vùng muốn GIỮ (vật thể), hoặc bật 
+       chức năng "Tẩy" (Eraser) để tô màu ĐỎ lên vùng muốn XÓA (nền).
+     - Nhấn "Xác nhận" để lưu lại mặt nạ gợi ý.
+  5. Chọn "SAM 2 model":
+     - tiny / small: Nhẹ, chạy rất nhanh, phù hợp cho CPU hoặc GPU yếu.
+     - base_plus / large: Độ chính xác bám đuổi vật thể rất cao, khuyên dùng nếu máy có GPU mạnh.
+  6. Chọn "Chế độ xuất":
+     - MP4 nền xanh (chroma key): Giữ vật thể trên nền xanh lá.
+     - WebM nền trong suốt (alpha): Giữ vật thể trên nền trong suốt (đòi hỏi FFmpeg).
+     - PNG sequence RGBA: Chuỗi ảnh PNG trong suốt của vật thể.
+     - MP4 với ảnh nền tùy chọn: Ghép vật thể bám đuổi sang một nền ảnh tĩnh mới.
+     - Chỉ xuất mask (debug): Chỉ kết xuất chuỗi mặt nạ đen trắng để phục vụ mục đích khác.
+  7. Tùy chỉnh thông số mặt nạ:
+     - Mask dilate (px): Độ giãn nở mặt nạ (Mặc định 9px). Giúp nở rộng mặt nạ ra ngoài 
+       viền một chút để đảm bảo xóa sạch hoàn toàn viền cũ của vật thể.
+     - Mask feather (px): Độ mờ viền mặt nạ (Mặc định 5px). Giúp viền cắt mềm mại, 
+       hòa trộn tự nhiên hơn với nền mới.
+     - Vật thể cố định / camera tĩnh: Nhấn chọn nếu camera của bạn đặt trên tripod cố định 
+       và vật thể không di chuyển. AI sẽ chỉ tính toán mặt nạ một lần duy nhất tại frame gợi 
+       ý rồi áp cho toàn video, giúp tăng tốc độ xử lý gấp hơn 10 lần.
+  8. Nhấn nút "Xem trước mask": AI sẽ chạy thử nghiệm tạo mặt nạ màu xanh (vùng giữ) và đỏ 
+     (vùng xóa) trên duy nhất frame gợi ý để bạn kiểm duyệt trước khi chạy toàn bộ video.
+  9. Nhấn nút "Xác nhận & xóa nền": Tiến hành xử lý toàn bộ video theo cài đặt.
+
+================================================================================
+6. BẢNG PHÍM TẮT & THAO TÁC TRÊN PREVIEW VÀ CỬA SỔ VẼ MASK
+================================================================================
+
+Các phím tắt và thao tác chuột sau đây áp dụng cho màn hình Preview và Cửa sổ vẽ Mask thủ công:
+
+| Thao tác                | Phím tắt / Hành động chuột                                |
+|-------------------------|------------------------------------------------------------|
+| Phóng to / Thu nhỏ ảnh  | Giữ phím [Ctrl] + Lăn bánh xe chuột                        |
+| Di chuyển hình ảnh (Pan)| Giữ phím [Spacebar] (Khoảng trắng) rồi kéo chuột trái       |
+|                         | Hoặc Giữ chuột GIỮA rồi kéo chuột                          |
+|                         | Hoặc Giữ phím [Shift] + Kéo chuột trái                      |
+| Vẽ/tô màu mặt nạ         | Nhấp giữ và kéo chuột TRÁI trên hình ảnh                   |
+| Tăng kích thước cọ vẽ   | Nhấn phím ngoặc vuông phải [ ] ]                           |
+| Giảm kích thước cọ vẽ   | Nhấn phím ngoặc vuông trái [ [ ]                           |
+| Hoàn tác (Undo)         | Nhấn tổ hợp phím [Ctrl + Z]                                |
+| Làm lại (Redo)          | Nhấn tổ hợp phím [Ctrl + Y]                                |
+| Đưa ảnh về vừa khung hình| Bấm nút "Vừa khung" trên thanh công cụ                    |
+| Kéo vẽ hộp giới hạn    | Kéo chuột trái khi đang ở chế độ "Box"                     |
+
+================================================================================
+7. CÔNG CỤ HẬU XỬ LÝ LÀM NÉT VIDEO (CLI ENHANCEMENT)
+================================================================================
+
+Sau khi tách nền, video có thể gặp tình trạng viền cắt bị mờ nhẹ do chất lượng video 
+gốc hoặc do preset. Dự án cung cấp sẵn một công cụ hậu xử lý nâng cao (Enhancement) 
+giúp làm nét viền và upscale video cực kỳ ổn định.
+
+* Cách sử dụng (chạy dòng lệnh CLI):
+  1. Kích hoạt môi trường ảo:
+     .\venv\Scripts\activate
+  2. Chạy lệnh:
+     python scripts\enhance_video.py <đường_dẫn_video_đã_xóa_nền> --preset balanced --scale 2 --gpu auto
+     
+  Trong đó:
+  - --preset: Chọn mức làm nét gồm `mild` (nhẹ), `balanced` (cân bằng), `strong` (nét mạnh).
+  - --scale: Hệ số nhân độ phân giải bằng thuật toán Lanczos (ví dụ: `--scale 2` giúp 
+    upscale video gấp 2 lần kích thước gốc).
+  - --gpu: Tùy chọn sử dụng GPU phần cứng (`auto` tự động nhận diện NVIDIA NVENC, 
+    `off` tắt GPU chạy hoàn toàn bằng CPU, `on` bắt buộc dùng GPU).
+
+================================================================================
+8. HƯỚNG DẪN XỬ LÝ LỖI THƯỜNG GẶP (TROUBLESHOOTING)
+================================================================================
+
+8.1. Lỗi: "FFmpeg: chưa có" hoặc video xuất ra mất âm thanh
+- Nguyên nhân: FFmpeg chưa được cài đặt hoặc hệ thống chưa nhận diện đường dẫn PATH mới.
+- Khắc phục: 
+  1. Mở PowerShell dưới quyền Administrator và chạy lệnh: winget install Gyan.FFmpeg
+  2. Khởi động lại máy tính để cập nhật PATH.
+
+8.2. Lỗi: "SAM 2 chưa được cài" hoặc "Thiếu checkpoint SAM 2"
+- Khắc phục: Nhấp đúp vào script "scripts\install_object_removal.bat" để công cụ tự động tải 
+  và thiết lập đầy đủ checkpoint mô hình SAM 2 vào thư mục "models/sam2/checkpoints/".
+
+8.3. Lỗi: "CUDA out of memory" (GPU bị tràn bộ nhớ VRAM)
+- Khắc phục: 
+  1. Đổi SAM 2 model trong ô tùy chọn từ "large" xuống "small" hoặc "tiny".
+  2. Nhập thông số "Downsample" khoảng 0.4 hoặc 0.5 để giảm tải độ phân giải cho AI.
+  3. Đóng các chương trình đồ họa khác (game, Photoshop, Blender, các tab trình duyệt Chrome).
+  4. Nếu vẫn lỗi, chuyển thiết bị tính toán sang CPU bằng cách tắt bắt buộc GPU (mặc định 
+     hệ thống tự chọn GPU nếu có, nếu không đủ bộ nhớ, bạn hãy chạy chế độ CPU).
+
+8.4. Video đầu ra bị mất chi tiết hoặc viền cắt quá sâu vào vật thể
+- Khắc phục: Giảm thông số "Mask dilate" xuống khoảng 3 - 5 px và giảm "Mask feather" 
+  xuống 2 - 3 px. Đảm bảo bạn đã vẽ khít sát vật thể cần giữ.
+
+================================================================================
+9. HƯỚNG DẪN SỬ DỤNG BẰNG DÒNG LỆNH (CLI)
+================================================================================
+
+Để sử dụng dòng lệnh, bạn cần kích hoạt môi trường ảo:
+.\venv\Scripts\activate
+
+9.1. Các tham số dòng lệnh phổ biến:
+- -o, --output       : Đường dẫn lưu tệp kết quả.
+- -m, --model        : Phiên bản model RVM (mobilenetv3 hoặc resnet50).
+- --mode             : Chế độ xuất (green_screen, transparent_webm, transparent_png, custom_bg, remove_object).
+- --bg               : Đường dẫn ảnh nền tùy chọn (cho chế độ custom_bg).
+- --quality          : Chất lượng preset (fast, balanced, sharp, ultra).
+- --downsample       : Tỷ lệ co nhỏ ảnh của AI (0.0 đến 1.0).
+- --box              : Tọa độ hộp bao quanh vật thể dạng x1,y1,x2,y2 (cho SAM 2).
+- --prompt-frame     : Chỉ định chỉ số frame mẫu dùng để vẽ/chọn vật thể (mặc định 0).
+- --sam2-variant     : Kích thước model SAM 2 (tiny, small, base_plus, large).
+- --mask-dilate      : Số pixel giãn nở mặt nạ.
+- --mask-feather     : Số pixel làm mềm viền mặt nạ.
+- --fixed-object     : Kích hoạt chế độ mặt nạ cố định cho camera tĩnh.
+
+9.2. Các ví dụ lệnh mẫu:
+* Tách nền người tự động xuất video phông xanh:
+  python main.py video.mp4 --mode green_screen
+
+* Tách nền người chất lượng cực nét, xuất file WebM trong suốt:
+  python main.py video.mp4 --mode transparent_webm --quality ultra -o output.webm
+
+* Xóa nền xung quanh vật thể được chỉ định bằng tọa độ hộp:
+  python main.py video.mp4 --mode remove_object --box 150,200,450,550 -o output.mp4
+
+* Tách vật thể cố định với mô hình lớn SAM 2 Large:
+  python main.py video.mp4 --mode remove_object --box 100,100,300,400 --fixed-object --sam2-variant large
+
+================================================================================
+10. CẤU TRÚC THƯ MỤC DỰ ÁN
+================================================================================
+
+Thư mục chính chứa dự án bao gồm:
+- app.py                  : Giao diện đồ họa chính của ứng dụng (GUI).
+- main.py                 : File thực thi chính thông qua dòng lệnh (CLI).
+- install.bat             : Tệp cài đặt môi trường và thư viện lõi.
+- run_ui.bat              : Tệp chạy nhanh giao diện đồ họa.
+- run_cli.bat             : Tệp chạy nhanh dòng lệnh.
+- models/                 : Lưu trữ các checkpoint mô hình AI (RVM, SAM 2).
+- output/                 : Thư mục chứa kết quả video xuất ra mặc định.
+- scripts/                : Các script cài đặt mở rộng và làm nét video.
+- src/                    : Thư mục chứa mã nguồn chi tiết các module.
+  ├── processor.py        : Xử lý thuật toán tách nền RVM.
+  ├── object_remover.py   : Pipeline tích hợp SAM 2 tách nền vật thể.
+  ├── object_removal_ui.py : Giao diện tab SAM 2 và cọ vẽ thủ công.
+  └── ...
+
+================================================================================
+💡 LỜI KHUYÊN: Nếu trong quá trình chạy ứng dụng gặp sự cố hoặc gián đoạn, 
+hãy mở rộng khung "Tiến trình chung" ở phía dưới giao diện để đọc toàn bộ nhật ký 
+log chi tiết để tìm nguyên nhân và khắc phục nhanh chóng.
+================================================================================

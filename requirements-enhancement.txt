@@ -1,0 +1,9 @@
+# Stable enhancement stack for Windows / Python 3.13.
+# Real-ESRGAN/BasicSR is intentionally not listed here because BasicSR 1.4.2
+# currently fails metadata generation in this venv.
+opencv-contrib-python>=4.13.0
+kornia>=0.8.3
+onnxruntime>=1.26.0
+scikit-image>=0.26.0
+einops>=0.8.2
+timm>=1.0.27

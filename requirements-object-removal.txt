@@ -1,0 +1,2 @@
+# Thêm cho tính năng xóa vật thể — dùng scripts\install_object_removal.bat
+# (cài riêng vì sam-2 cần git và LaMa cần --no-deps trên Python 3.13)
